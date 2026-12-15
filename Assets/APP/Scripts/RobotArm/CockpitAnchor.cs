@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using RoboconXR.Interfaces;
 using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.XR;
+using VContainer;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.XR;
@@ -55,11 +57,20 @@ namespace RoboconXR.RobotArm
         [Tooltip("When enabled, the entire cockpit moves continuously with the player's head position & yaw. Keep off to lean naturally inside a grounded cockpit.")]
         private bool _followPlayerContinuously;
 
+        private IXRRigService _rigService;
         private bool _hasAlignedWithTrackedHmd;
         private float _startTime;
         private float _trackingAcquiredTime;
         private Vector3 _lastHeadOffsetLocalPos;
         private int _lastEvaluatedFrame = -1;
+
+        /// <summary>Injects centralized XR rig service.</summary>
+        [Inject]
+        public void Construct(IXRRigService rigService = null)
+        {
+            _rigService = rigService;
+            ResolveHeadTransform();
+        }
 
         private void Awake()
         {
@@ -301,6 +312,12 @@ namespace RoboconXR.RobotArm
         {
             if (_headTransform != null)
                 return;
+
+            if (_rigService != null && _rigService.HeadTransform != null)
+            {
+                _headTransform = _rigService.HeadTransform;
+                return;
+            }
 
             var xrOrigin = FindFirstObjectByType<XROrigin>();
             if (xrOrigin != null && xrOrigin.Camera != null)

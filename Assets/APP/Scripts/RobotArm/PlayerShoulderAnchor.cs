@@ -1,5 +1,8 @@
+using RoboconXR.Interfaces;
+using RoboconXR.WristUI;
 using Unity.XR.CoreUtils;
 using UnityEngine;
+using VContainer;
 
 namespace RoboconXR.RobotArm
 {
@@ -36,8 +39,14 @@ namespace RoboconXR.RobotArm
         [Tooltip("Position smoothing speed (0 = instant 1:1 lock so movement never trails).")]
         private float _positionFollowSpeed;
 
+        private IXRRigService _rigService;
         private Quaternion _currentTorsoYaw = Quaternion.identity;
         private bool _hasInitializedPose;
+
+        /// <summary>Active anchor mode for this shoulder.</summary>
+        public RobotArmFollowMode FollowMode => _mountTransform != null
+            ? RobotArmFollowMode.CockpitMount
+            : RobotArmFollowMode.PlayerHeadYaw;
 
         /// <summary>Player head/camera transform being tracked.</summary>
         public Transform HeadTransform => _headTransform;
@@ -61,6 +70,14 @@ namespace RoboconXR.RobotArm
         {
             get => _shoulderLocalOffset;
             set => _shoulderLocalOffset = value;
+        }
+
+        /// <summary>Injects centralized XR rig service.</summary>
+        [Inject]
+        public void Construct(IXRRigService rigService = null)
+        {
+            _rigService = rigService;
+            ResolveHeadTransform();
         }
 
         private void Awake()
@@ -167,6 +184,12 @@ namespace RoboconXR.RobotArm
         {
             if (_headTransform != null)
                 return;
+
+            if (_rigService != null && _rigService.HeadTransform != null)
+            {
+                _headTransform = _rigService.HeadTransform;
+                return;
+            }
 
             var xrOrigin = FindFirstObjectByType<XROrigin>();
             if (xrOrigin != null && xrOrigin.Camera != null)

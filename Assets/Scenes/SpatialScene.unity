@@ -210,19 +210,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78a3168f469c4465db1d5b7c20ec6313, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoboconXR.CockpitControls.CockpitSelectFilter
-  m_SpatialPointerAction: {fileID: 8423273118607382025, guid: 660d0bc49ad5feb4e83f78a97d15b9fc, type: 3}
-  m_IgnoreTouchPointerKind: 1
-  m_PreventStealingSelected: 1
-  m_SubscribedAction:
-    m_Name: 
-    m_Type: 0
-    m_ExpectedControlType: 
-    m_Id: f48c1fdb-0ed4-4d07-8b98-2b3876cc22b1
-    m_Processors: 
-    m_Interactions: 
-    m_SingletonActionBindings: []
-    m_Flags: 0
-  m_HasLatestPointerState: 0
 --- !u!114 &190967874
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -554,19 +541,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78a3168f469c4465db1d5b7c20ec6313, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoboconXR.CockpitControls.CockpitSelectFilter
-  m_SpatialPointerAction: {fileID: 8662404083165604477, guid: 660d0bc49ad5feb4e83f78a97d15b9fc, type: 3}
-  m_IgnoreTouchPointerKind: 1
-  m_PreventStealingSelected: 1
-  m_SubscribedAction:
-    m_Name: 
-    m_Type: 0
-    m_ExpectedControlType: 
-    m_Id: 3383273c-a7ed-43bb-b4e0-f5fc1bbaaa13
-    m_Processors: 
-    m_Interactions: 
-    m_SingletonActionBindings: []
-    m_Flags: 0
-  m_HasLatestPointerState: 0
 --- !u!114 &555182723
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2318,7 +2292,19 @@ MonoBehaviour:
     TypeName: 
   autoRun: 1
   autoInjectGameObjects: []
-  _xrOrigin: {fileID: 0}
+  _xrOrigin: {fileID: 363810383}
+  _fallbackHandSource: {fileID: 3841113659987718685}
+  _registeredGestures:
+  - {fileID: 11400000, guid: 9e89dc231db73490880c72d0afff0efa, type: 2}
+  - {fileID: 11400000, guid: bf469faa9b6014812815d29d061ad7e8, type: 2}
+  - {fileID: 11400000, guid: a775766b5651248189a964b4b7dd9c56, type: 2}
+  - {fileID: 11400000, guid: aacf4f1bcc54f4117b118a74ebfeedf6, type: 2}
+  - {fileID: 11400000, guid: d7706ed17573c47568dbaf78426687fa, type: 2}
+  - {fileID: 11400000, guid: 67fda031aca664e5c9603fb012c7227f, type: 2}
+  - {fileID: 11400000, guid: 15c78af799e364104bbdf173381dfbed, type: 2}
+  - {fileID: 11400000, guid: 75db72f25af56480bb57198adaa14ec6, type: 2}
+  _wristMenuConfig: {fileID: 11400000, guid: b32535c6c61df4ec294b836b281cc004, type: 2}
+  _wristMenuView: {fileID: 2147374654}
 --- !u!4 &1969423288
 Transform:
   m_ObjectHideFlags: 0
@@ -2460,9 +2446,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 61d51586f8f67448890d7ffbff7075fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HandTipInteractor
-  handedness: 2
-  targetJoint: 11
-  tipRadius: 0.5
 --- !u!54 &2036334539
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -2616,9 +2599,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 61d51586f8f67448890d7ffbff7075fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HandTipInteractor
-  handedness: 1
-  targetJoint: 11
-  tipRadius: 0.5
 --- !u!54 &2044308107
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -2951,6 +2931,92 @@ MonoBehaviour:
   _maxReachRatio: 0.999
   _minReachDistance: 0.15
   _softClampExtension: 1
+--- !u!1001 &2147374653
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4651627004120524634, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      propertyPath: m_Name
+      value: RightWristRadialMenu
+      objectReference: {fileID: 0}
+    - target: {fileID: 6513685718781660839, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6513685718781660839, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.03
+      objectReference: {fileID: 0}
+    - target: {fileID: 6513685718781660839, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.425
+      objectReference: {fileID: 0}
+    - target: {fileID: 6513685718781660839, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6513685718781660839, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6513685718781660839, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6513685718781660839, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6513685718781660839, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6513685718781660839, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6513685718781660839, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3811574399206633183, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+    - targetCorrespondingSourceObject: {fileID: 2775436714251003819, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+    - targetCorrespondingSourceObject: {fileID: 4486101864049529885, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+    - targetCorrespondingSourceObject: {fileID: 6003671455801976057, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+    - targetCorrespondingSourceObject: {fileID: 7860956402982669534, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+    - targetCorrespondingSourceObject: {fileID: 9089782732789144526, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+  m_SourcePrefab: {fileID: 100100000, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+--- !u!114 &2147374654 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4902804350692052452, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+  m_PrefabInstance: {fileID: 2147374653}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d5e3504730c24d50abc4d4c96a716b6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoboconXR.WristUI.WristRadialUIView
 --- !u!1 &24322174740932227
 GameObject:
   m_ObjectHideFlags: 0
@@ -3447,6 +3513,7 @@ GameObject:
   - component: {fileID: 3841113659987718684}
   - component: {fileID: 3841113659987718659}
   - component: {fileID: 1196642642993660882}
+  - component: {fileID: 3841113659987718685}
   m_Layer: 0
   m_Name: Right Hand Tracking
   m_TagString: Untagged
@@ -4041,6 +4108,20 @@ MonoBehaviour:
   m_TrackingChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &3841113659987718685
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2175811266928877771}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7334d1e580c342d2829f288deedc2b1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoboconXR.WristUI.FallbackHandJointSource
+  _rightWristTransform: {fileID: 1661680852340418721}
+  _leftWristTransform: {fileID: 3700656423673249800}
 --- !u!4 &3866835749549497099
 Transform:
   m_ObjectHideFlags: 0
@@ -5157,3 +5238,4 @@ SceneRoots:
   - {fileID: 1632882140}
   - {fileID: 363810384}
   - {fileID: 271422889}
+  - {fileID: 2147374653}

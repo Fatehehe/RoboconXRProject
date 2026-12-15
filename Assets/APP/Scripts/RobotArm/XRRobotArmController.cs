@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using RoboconXR.Interfaces;
 using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.XR.Hands;
@@ -14,8 +14,6 @@ namespace RoboconXR.RobotArm
     [DefaultExecutionOrder(30000)]
     public sealed class XRRobotArmController : MonoBehaviour
     {
-        private static readonly List<XRHandSubsystem> s_Subsystems = new List<XRHandSubsystem>();
-
         [Header("Scene References")]
         [SerializeField]
         [Tooltip("Shoulder anchor component keeping the robot shoulder attached to the player.")]
@@ -106,19 +104,24 @@ namespace RoboconXR.RobotArm
         private bool _useFallbackWhenSubsystemUnavailable = true;
 
         private IHandService _handService;
-        private XRHandSubsystem _handSubsystem;
+        private IXRRigService _rigService;
         private Vector3 _smoothedTargetPos;
         private Quaternion _smoothedTargetRot = Quaternion.identity;
         private bool _hasSmoothedTarget;
         private int _lastSmoothedFrame = -1;
 
-        /// <summary>Injects optional VContainer dependencies if the scene scope registers this component.</summary>
+        /// <summary>Injects VContainer hand and XR rig services into this arm controller.</summary>
         [Inject]
-        public void Construct(IHandService handService, XROrigin xrOrigin = null)
+        public void Construct(IHandService handService, IXRRigService rigService = null, XROrigin xrOrigin = null)
         {
             _handService = handService;
+            _rigService = rigService;
             if (xrOrigin != null)
                 _xrOrigin = xrOrigin;
+            else if (_rigService != null && _xrOrigin == null)
+                _xrOrigin = _rigService.Origin;
+
+            ResolveDependencies();
         }
 
         private void Reset()
@@ -179,22 +182,16 @@ namespace RoboconXR.RobotArm
 
             Transform headTransform = _shoulderAnchor != null && _shoulderAnchor.HeadTransform != null
                 ? _shoulderAnchor.HeadTransform
-                : (_xrOrigin != null && _xrOrigin.Camera != null ? _xrOrigin.Camera.transform : null);
+                : (_rigService != null ? _rigService.HeadTransform : (_xrOrigin != null && _xrOrigin.Camera != null ? _xrOrigin.Camera.transform : null));
 
             Vector3 shoulderPos = _armIK.UpperArm != null ? _armIK.UpperArm.position : transform.position;
             Vector3 humanShoulderPos = headTransform != null
                 ? headTransform.position + torsoYaw * _humanShoulderLocalOffset
                 : shoulderPos;
 
-            bool hasLiveSubsystem = TryGetRunningHandSubsystem(out XRHandSubsystem subsystem);
+            bool hasLiveSubsystem = _handService != null && _handService.IsSubsystemRunning;
             XRHand activeXrHand = default;
-            bool hasLiveTrackedXrHand = false;
-
-            if (hasLiveSubsystem)
-            {
-                activeXrHand = _handedness == Handedness.Left ? subsystem.leftHand : subsystem.rightHand;
-                hasLiveTrackedXrHand = activeXrHand.isTracked;
-            }
+            bool hasLiveTrackedXrHand = hasLiveSubsystem && _handService.TryGetXRHand(_handedness, out activeXrHand);
 
             bool hasTrackedPose = TryResolveHandWorldPose(
                 hasLiveSubsystem,
@@ -333,6 +330,12 @@ namespace RoboconXR.RobotArm
 
         private void TransformPoseToWorld(Pose trackingSpacePose, out Vector3 worldPos, out Quaternion worldRot)
         {
+            if (_rigService != null)
+            {
+                _rigService.TransformTrackingPoseToWorld(trackingSpacePose, out worldPos, out worldRot);
+                return;
+            }
+
             if (_trackingSpace != null)
             {
                 worldPos = _trackingSpace.TransformPoint(trackingSpacePose.position);
@@ -343,31 +346,6 @@ namespace RoboconXR.RobotArm
                 worldPos = trackingSpacePose.position;
                 worldRot = trackingSpacePose.rotation;
             }
-        }
-
-        private bool TryGetRunningHandSubsystem(out XRHandSubsystem subsystem)
-        {
-            if (_handSubsystem != null && _handSubsystem.running)
-            {
-                subsystem = _handSubsystem;
-                return true;
-            }
-
-            s_Subsystems.Clear();
-            SubsystemManager.GetSubsystems(s_Subsystems);
-            for (int i = 0; i < s_Subsystems.Count; i++)
-            {
-                if (s_Subsystems[i] != null && s_Subsystems[i].running)
-                {
-                    _handSubsystem = s_Subsystems[i];
-                    subsystem = _handSubsystem;
-                    return true;
-                }
-            }
-
-            _handSubsystem = null;
-            subsystem = null;
-            return false;
         }
 
         private void ResolveDependencies()
@@ -382,10 +360,15 @@ namespace RoboconXR.RobotArm
                 _fingerDriver = GetComponentInChildren<RobotHandFingerDriver>(true);
 
             if (_xrOrigin == null)
-                _xrOrigin = FindFirstObjectByType<XROrigin>();
+                _xrOrigin = _rigService != null ? _rigService.Origin : FindFirstObjectByType<XROrigin>();
 
-            if (_trackingSpace == null && _xrOrigin != null && _xrOrigin.CameraFloorOffsetObject != null)
-                _trackingSpace = _xrOrigin.CameraFloorOffsetObject.transform;
+            if (_trackingSpace == null)
+            {
+                if (_rigService != null && _rigService.TrackingSpace != null)
+                    _trackingSpace = _rigService.TrackingSpace;
+                else if (_xrOrigin != null && _xrOrigin.CameraFloorOffsetObject != null)
+                    _trackingSpace = _xrOrigin.CameraFloorOffsetObject.transform;
+            }
         }
 
 #if UNITY_EDITOR

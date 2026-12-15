@@ -17,7 +17,7 @@ MonoBehaviour:
     spatial interaction.
   m_WorldSensingUsageDescription: 
   m_RuntimeSettings: {fileID: 11400000, guid: 414491a151c1047e7b5d70b5cea6f3dd, type: 2}
-  m_UpperLimbVisibility: 0
+  m_UpperLimbVisibility: 2
   m_HighQualityRecordingMode: 0
   m_FoveatedRendering: 1
   m_MetalImmersionStyle: 0

@@ -18,7 +18,7 @@ public sealed class InteractableBox : MonoBehaviour, IHandInteractable
         _initialLocalScale = transform.localScale;
     }
 
-    public void OnTipEnter(Handedness handedness, XRHandJointID jointId)
+    public void OnTipEnter()
     {
         _activeContacts++;
         if (_activeContacts != 1) return;
@@ -28,7 +28,7 @@ public sealed class InteractableBox : MonoBehaviour, IHandInteractable
         transform.DOScale(_initialLocalScale * pressScale, duration).SetEase(Ease.OutBack);
     }
 
-    public void OnTipExit(Handedness handedness, XRHandJointID jointId)
+    public void OnTipExit()
     {
         _activeContacts = Mathf.Max(0, _activeContacts - 1);
         if (_activeContacts != 0) return;

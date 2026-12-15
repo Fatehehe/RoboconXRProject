@@ -2294,15 +2294,6 @@ MonoBehaviour:
   autoInjectGameObjects: []
   _xrOrigin: {fileID: 363810383}
   _fallbackHandSource: {fileID: 3841113659987718685}
-  _registeredGestures:
-  - {fileID: 11400000, guid: 9e89dc231db73490880c72d0afff0efa, type: 2}
-  - {fileID: 11400000, guid: bf469faa9b6014812815d29d061ad7e8, type: 2}
-  - {fileID: 11400000, guid: a775766b5651248189a964b4b7dd9c56, type: 2}
-  - {fileID: 11400000, guid: aacf4f1bcc54f4117b118a74ebfeedf6, type: 2}
-  - {fileID: 11400000, guid: d7706ed17573c47568dbaf78426687fa, type: 2}
-  - {fileID: 11400000, guid: 67fda031aca664e5c9603fb012c7227f, type: 2}
-  - {fileID: 11400000, guid: 15c78af799e364104bbdf173381dfbed, type: 2}
-  - {fileID: 11400000, guid: 75db72f25af56480bb57198adaa14ec6, type: 2}
   _wristMenuConfig: {fileID: 11400000, guid: b32535c6c61df4ec294b836b281cc004, type: 2}
   _wristMenuView: {fileID: 2147374654}
 --- !u!4 &1969423288
@@ -2332,7 +2323,6 @@ GameObject:
   - component: {fileID: 2036334537}
   - component: {fileID: 2036334536}
   - component: {fileID: 2036334535}
-  - component: {fileID: 2036334539}
   - component: {fileID: 2036334538}
   m_Layer: 0
   m_Name: Sphere
@@ -2446,33 +2436,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 61d51586f8f67448890d7ffbff7075fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HandTipInteractor
---- !u!54 &2036334539
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2036334533}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
 --- !u!1 &2044308101
 GameObject:
   m_ObjectHideFlags: 0
@@ -2485,7 +2448,6 @@ GameObject:
   - component: {fileID: 2044308105}
   - component: {fileID: 2044308104}
   - component: {fileID: 2044308103}
-  - component: {fileID: 2044308107}
   - component: {fileID: 2044308106}
   m_Layer: 0
   m_Name: Sphere
@@ -2599,33 +2561,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 61d51586f8f67448890d7ffbff7075fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HandTipInteractor
---- !u!54 &2044308107
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2044308101}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
 --- !u!1001 &2092761449
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2939,9 +2874,33 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 320171330809856240, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 476791997690633762, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 2086077306075973856, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4293972402
+      objectReference: {fileID: 0}
+    - target: {fileID: 2086077306075973856, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 4651627004120524634, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
       propertyPath: m_Name
       value: RightWristRadialMenu
+      objectReference: {fileID: 0}
+    - target: {fileID: 4678243698158231736, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 5429677965593248348, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 6513685718781660839, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2982,6 +2941,10 @@ PrefabInstance:
     - target: {fileID: 6513685718781660839, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8510490724106918841, guid: cfa7add5c73ff4693bca59f9548c70c2, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

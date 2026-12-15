@@ -1,28 +1,15 @@
-using RoboconXR.Gestures;
+using RoboconXR.Core;
+using RoboconXR.Enums;
+using RoboconXR.Gameplay;
 
 namespace RoboconXR.Interfaces
 {
     /// <summary>
-    /// Stateless reusable gesture evaluator operating on a per-frame <see cref="HandFrameData"/> snapshot.
+    /// Contract for reusable pure-C# hand gesture detectors registered in VContainer.
     /// </summary>
     public interface IHandGesture
     {
-        HandGestureId GestureId { get; }
-        string GestureName { get; }
-        bool Evaluate(in HandFrameData frame);
-    }
-
-    /// <summary>
-    /// Stateful gesture or multi-step sequence detector updated over time.
-    /// </summary>
-    public interface IStatefulHandGesture
-    {
-        HandGestureId GestureId { get; }
-        string GestureName { get; }
-        GestureSequenceSnapshot CurrentSnapshot { get; }
-        bool IsActive { get; }
-
-        void Tick(in HandFrameData frame, float deltaTime);
-        void Reset();
+        HandGestureType GestureType { get; }
+        bool Evaluate(in HandFrameData frame, GameConfigData config);
     }
 }

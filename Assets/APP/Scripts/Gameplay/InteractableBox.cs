@@ -1,6 +1,6 @@
 using DG.Tweening;
+using RoboconXR.Interfaces;
 using UnityEngine;
-using UnityEngine.XR.Hands;
 
 public sealed class InteractableBox : MonoBehaviour, IHandInteractable
 {

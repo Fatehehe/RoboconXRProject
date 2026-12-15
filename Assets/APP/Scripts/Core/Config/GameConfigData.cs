@@ -97,6 +97,27 @@ namespace RoboconXR.Core
         [Tooltip("Cooldown after confirming or dismissing before sequence can re-prime.")]
         public float SequenceCooldownSeconds = 0.65f;
 
+        [Header("Robot Head-Lean Locomotion")]
+        [Min(0f)]
+        [Tooltip("Horizontal head offset radius (meters) from cockpit origin before robot starts moving.")]
+        public float RobotMoveDeadzoneMeters = 0.05f;
+
+        [Min(0.08f)]
+        [Tooltip("Horizontal head lean distance (meters) that produces maximum robot movement speed.")]
+        public float RobotMaxLeanMeters = 0.28f;
+
+        [Min(0.1f)]
+        [Tooltip("Maximum horizontal robot movement speed in meters per second.")]
+        public float RobotMaxMoveSpeed = 4.0f;
+
+        [Min(0.5f)]
+        [Tooltip("Speed ramp-up rate (m/s^2) when leaning away from cockpit origin.")]
+        public float RobotAcceleration = 10f;
+
+        [Min(0.5f)]
+        [Tooltip("Stopping deceleration rate (m/s^2) when returning head to cockpit origin.")]
+        public float RobotDeceleration = 14f;
+
         public static GameConfigData CreateRuntimeDefault()
         {
             return CreateInstance<GameConfigData>();

@@ -2,6 +2,7 @@ using RoboconXR.Gameplay;
 using RoboconXR.Interfaces;
 using RoboconXR.RobotArm;
 using RoboconXR.UI;
+using Unity.PolySpatial;
 using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -18,6 +19,7 @@ public sealed class GameplayLifetimeScope : LifetimeScope
     [Header("Scene References")]
     [SerializeField] private XROrigin _xrOrigin;
     [SerializeField] private FallbackHandJointSource _fallbackHandSource;
+    [SerializeField] private CockpitAnchor _cockpitAnchor;
 
     [Header("Wrist UI")]
     [SerializeField] private WristMenuConfigData _wristMenuConfig;
@@ -35,6 +37,16 @@ public sealed class GameplayLifetimeScope : LifetimeScope
         if (fallback != null)
             builder.RegisterComponent(fallback);
 
+        CockpitAnchor cockpit = _cockpitAnchor != null
+            ? _cockpitAnchor
+            : FindFirstObjectByType<CockpitAnchor>(FindObjectsInactive.Include);
+        if (cockpit != null)
+            builder.RegisterComponent(cockpit);
+
+        VolumeCamera volumeCamera = FindFirstObjectByType<VolumeCamera>(FindObjectsInactive.Include);
+        if (volumeCamera != null)
+            builder.RegisterComponent(volumeCamera);
+
         // Modular reusable hand gesture detectors (add new gestures here as one line each).
         builder.Register<OpenPalmGesture>(Lifetime.Scoped).As<IHandGesture>();
         builder.Register<CurlFistGesture>(Lifetime.Scoped).As<IHandGesture>();
@@ -44,6 +56,7 @@ public sealed class GameplayLifetimeScope : LifetimeScope
 
         builder.Register<WristSequenceGate>(Lifetime.Scoped).AsSelf();
         builder.RegisterEntryPoint<HandGestureService>(Lifetime.Scoped).AsSelf();
+        builder.RegisterEntryPoint<RobotLocomotionService>(Lifetime.Scoped).AsSelf();
 
         WristMenuConfigData wristConfig = _wristMenuConfig != null ? _wristMenuConfig : WristMenuConfigData.CreateRuntimeDefault();
         builder.RegisterInstance(wristConfig);

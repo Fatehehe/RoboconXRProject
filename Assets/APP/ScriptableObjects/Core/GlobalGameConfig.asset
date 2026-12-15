@@ -33,3 +33,8 @@ MonoBehaviour:
   SequenceTransitionWindowSeconds: 1.4
   SequenceActiveBreakGraceSeconds: 0.22
   SequenceCooldownSeconds: 0.65
+  RobotMoveDeadzoneMeters: 0.05
+  RobotMaxLeanMeters: 0.28
+  RobotMaxMoveSpeed: 4
+  RobotAcceleration: 10
+  RobotDeceleration: 14

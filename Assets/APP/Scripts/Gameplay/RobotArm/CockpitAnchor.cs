@@ -64,6 +64,35 @@ namespace RoboconXR.RobotArm
         private Vector3 _lastHeadOffsetLocalPos;
         private int _lastEvaluatedFrame = -1;
 
+        public Quaternion HorizontalYaw
+        {
+            get
+            {
+                Quaternion modelOffsetRot = Quaternion.Euler(_cockpitModelLocalEuler);
+                Quaternion cockpitBaseRot = transform.rotation * Quaternion.Inverse(modelOffsetRot);
+                return ExtractHorizontalYaw(cockpitBaseRot * Vector3.forward, cockpitBaseRot * Vector3.up, Quaternion.identity);
+            }
+        }
+
+        public Vector3 ExpectedEyeWorldPosition => transform.position - HorizontalYaw * _cockpitOffsetFromEye;
+
+        public bool IsSettlingStartup
+        {
+            get
+            {
+                if (!_alignToHeadOnStart)
+                    return false;
+
+                float elapsed = Time.unscaledTime - _startTime;
+                bool hasXrInput = IsAnyXrInputPresent();
+                if (!hasXrInput)
+                    return elapsed < 0.05f;
+
+                return elapsed < _startupSettleSeconds ||
+                       (_hasAlignedWithTrackedHmd && (Time.unscaledTime - _trackingAcquiredTime) < 0.5f);
+            }
+        }
+
         /// <summary>Injects centralized XR rig service.</summary>
         [Inject]
         public void Construct(XRRigService rigService = null)
@@ -191,11 +220,8 @@ namespace RoboconXR.RobotArm
 
         private void KeepHeadInsideCockpitEnvelope()
         {
-            Quaternion modelOffsetRot = Quaternion.Euler(_cockpitModelLocalEuler);
-            Quaternion cockpitBaseRot = transform.rotation * Quaternion.Inverse(modelOffsetRot);
-            Quaternion cockpitYaw = ExtractHorizontalYaw(cockpitBaseRot * Vector3.forward, cockpitBaseRot * Vector3.up, Quaternion.identity);
-
-            Vector3 expectedEyeWorld = transform.position - cockpitYaw * _cockpitOffsetFromEye;
+            Quaternion cockpitYaw = HorizontalYaw;
+            Vector3 expectedEyeWorld = ExpectedEyeWorldPosition;
             Vector3 deviationLocal = Quaternion.Inverse(cockpitYaw) * (_headTransform.position - expectedEyeWorld);
 
             // Large jump (e.g., late ARKit localization) re-centers directly onto the pilot's eyes.

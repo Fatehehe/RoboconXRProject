@@ -5,18 +5,19 @@ using RoboconXR.Enums;
 using RoboconXR.Events;
 using RoboconXR.UI;
 using UnityEngine;
-using VContainer.Unity;
+using UnityEngine.XR.Hands;
 
 namespace RoboconXR.Gameplay
 {
     /// <summary>
-    /// Scene EntryPoint coordinating the sequence-gated wrist circular UI lifecycle,
-    /// wrist-roll option selection, before-render wrist sync, and <see cref="WristMenuEvents"/>.
+    /// Coordinates the sequence-gated wrist circular UI lifecycle for one hand (2-option or 3-option),
+    /// wrist-roll option selection, before-render wrist sync, and per-hand <see cref="WristMenuEvents"/>.
     /// </summary>
-    public sealed class WristMenuManager : IInitializable, ITickable, IDisposable
+    public sealed class WristMenuManager : IDisposable
     {
-        private const int ExpectedOptionCount = 3;
-        private const float WedgeAngleSpanDeg = 120f;
+        private const float ThreeOptionWedgeSpanDeg = 120f;
+        private const float TwoOptionWedgeSpanDeg = 90f;
+        private const float TwoOptionMaxVisualNorm = 1.35f;
 
         private readonly HandGestureService _gestureService;
         private readonly WristSequenceGate _sequenceGate;
@@ -45,6 +46,8 @@ namespace RoboconXR.Gameplay
         private bool _showingPrimedHint;
         private bool _initialized;
 
+        public Handedness MonitoredHand => _gestureSettings.Handedness;
+        public WristMenuOptionId PreferredInitialOptionOverride { get; set; } = WristMenuOptionId.None;
         public WristInteractionState CurrentState => _state;
         public WristMenuOptionId SelectedOption => GetOptionIdAt(_selectedIndex);
         public WristMenuOptionId LastConfirmedOption => _lastConfirmedOption;
@@ -105,7 +108,7 @@ namespace RoboconXR.Gameplay
             bool wasOpen = _state == WristInteractionState.Open;
             ResetToHidden(immediate: false, notify: true, startGateCooldown: true);
             if (wasOpen)
-                WristMenuEvents.TriggerMenuDismissed();
+                WristMenuEvents.TriggerMenuDismissed(_gestureSettings.Handedness);
         }
 
         [BeforeRenderOrder(550)]
@@ -231,7 +234,12 @@ namespace RoboconXR.Gameplay
         private void EnterOpenState(in HandFrameData frame)
         {
             SetState(WristInteractionState.Open);
-            _selectedIndex = ResolveOptionIndex(_selectionSettings.InitialOption);
+
+            WristMenuOptionId initialId = PreferredInitialOptionOverride != WristMenuOptionId.None
+                ? PreferredInitialOptionOverride
+                : _selectionSettings.InitialOption;
+            _selectedIndex = ResolveOptionIndex(initialId);
+
             _openElapsed = 0f;
             _openConfirmTimer = 0f;
             _pinchConfirmTimer = 0f;
@@ -245,8 +253,8 @@ namespace RoboconXR.Gameplay
             _view.UpdatePlacement(in frame, 0f, allowSmoothing: false);
             _view.ShowOpen(_options, _selectedIndex, needleDeg);
 
-            WristMenuEvents.TriggerMenuOpened();
-            WristMenuEvents.TriggerOptionHighlighted(_options[_selectedIndex].OptionId);
+            WristMenuEvents.TriggerMenuOpened(_gestureSettings.Handedness);
+            WristMenuEvents.TriggerOptionHighlighted(_gestureSettings.Handedness, _options[_selectedIndex].OptionId);
         }
 
         private void UpdateOpenState(in HandFrameData frame, float dt)
@@ -265,7 +273,7 @@ namespace RoboconXR.Gameplay
                 if (_dismissTimer >= _selectionSettings.DismissGraceSeconds)
                 {
                     ResetToHidden(immediate: false, notify: true, startGateCooldown: true);
-                    WristMenuEvents.TriggerMenuDismissed();
+                    WristMenuEvents.TriggerMenuDismissed(_gestureSettings.Handedness);
                     return;
                 }
             }
@@ -288,7 +296,7 @@ namespace RoboconXR.Gameplay
                 if (nextIndex != _selectedIndex)
                 {
                     _selectedIndex = nextIndex;
-                    WristMenuEvents.TriggerOptionHighlighted(_options[_selectedIndex].OptionId);
+                    WristMenuEvents.TriggerOptionHighlighted(_gestureSettings.Handedness, _options[_selectedIndex].OptionId);
                 }
 
                 float needleDeg = MapRollToNeedleDegrees(_accumulatedRollDeg);
@@ -325,7 +333,7 @@ namespace RoboconXR.Gameplay
             bool requirePrimerRelease = IsOpenHandConfirming(in frame);
             _sequenceGate.Reset(_gestureSettings.Handedness, startCooldown: true, requirePrimerRelease);
 
-            WristMenuEvents.TriggerOptionConfirmed(chosen.OptionId, trigger);
+            WristMenuEvents.TriggerOptionConfirmed(_gestureSettings.Handedness, chosen, trigger);
         }
 
         private bool IsOpenHandConfirming(in HandFrameData frame) =>
@@ -334,8 +342,22 @@ namespace RoboconXR.Gameplay
         private bool IsPinchConfirming(in HandFrameData frame) =>
             frame.IsTracked && frame.IndexPinch01 >= _gameConfig.PinchMinStrength;
 
+        private bool IsTwoOptionLayout => _options.Count == 2;
+
         private int EvaluateOptionFromRoll(float rollDeg, int currentIndex)
         {
+            if (_options.Count <= 1)
+                return 0;
+
+            if (IsTwoOptionLayout)
+            {
+                float crossThreshold = Mathf.Max(3f, _selectionSettings.SwitchHysteresisDeg);
+                if (currentIndex <= 0)
+                    return rollDeg >= crossThreshold ? 1 : 0;
+
+                return rollDeg <= -crossThreshold ? 0 : 1;
+            }
+
             float enterThreshold = _selectionSettings.SwitchRollAngleDeg;
             float exitThreshold = Mathf.Max(2f, enterThreshold - _selectionSettings.SwitchHysteresisDeg);
 
@@ -360,6 +382,12 @@ namespace RoboconXR.Gameplay
 
         private float MapOptionIndexToBaselineRoll(int optionIndex)
         {
+            if (IsTwoOptionLayout)
+            {
+                float twoWayBaseline = Mathf.Max(6f, _selectionSettings.SwitchRollAngleDeg);
+                return optionIndex <= 0 ? -twoWayBaseline : twoWayBaseline;
+            }
+
             float offset = _selectionSettings.SwitchRollAngleDeg + _selectionSettings.SwitchHysteresisDeg;
             return optionIndex switch
             {
@@ -371,9 +399,16 @@ namespace RoboconXR.Gameplay
 
         private float MapRollToNeedleDegrees(float rollDeg)
         {
+            if (IsTwoOptionLayout)
+            {
+                float refRoll = Mathf.Max(6f, _selectionSettings.SwitchRollAngleDeg);
+                float normTwo = Mathf.Clamp(rollDeg / refRoll, -TwoOptionMaxVisualNorm, TwoOptionMaxVisualNorm);
+                return normTwo * TwoOptionWedgeSpanDeg;
+            }
+
             float maxRoll = _selectionSettings.MaxVisualRollDeg;
             float norm = maxRoll > 1e-3f ? Mathf.Clamp(rollDeg / maxRoll, -1f, 1f) : 0f;
-            return norm * WedgeAngleSpanDeg;
+            return norm * ThreeOptionWedgeSpanDeg;
         }
 
         private int ResolveOptionIndex(WristMenuOptionId optionId)
@@ -384,7 +419,10 @@ namespace RoboconXR.Gameplay
                     return i;
             }
 
-            return Mathf.Clamp(1, 0, Mathf.Min(ExpectedOptionCount, _options.Count) - 1);
+            if (_options.Count == 0)
+                return 0;
+
+            return IsTwoOptionLayout ? 0 : Mathf.Clamp(1, 0, _options.Count - 1);
         }
 
         private WristMenuOptionId GetOptionIdAt(int index)
@@ -398,7 +436,7 @@ namespace RoboconXR.Gameplay
                 return;
 
             _state = nextState;
-            WristMenuEvents.TriggerStateChanged(nextState);
+            WristMenuEvents.TriggerStateChanged(_gestureSettings.Handedness, nextState);
         }
 
         private void ResetToHidden(bool immediate, bool notify, bool startGateCooldown)

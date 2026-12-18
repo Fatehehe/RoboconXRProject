@@ -59,6 +59,7 @@ namespace RoboconXR.RobotArm
 
         private XRRigService _rigService;
         private bool _hasAlignedWithTrackedHmd;
+        private bool _isTurningFacing;
         private float _startTime;
         private float _trackingAcquiredTime;
         private Vector3 _lastHeadOffsetLocalPos;
@@ -158,6 +159,52 @@ namespace RoboconXR.RobotArm
             Quaternion worldRot = yawRot * Quaternion.Euler(_cockpitModelLocalEuler);
             transform.SetPositionAndRotation(worldPos, worldRot);
             _lastHeadOffsetLocalPos = GetHeadOffsetLocalPosition();
+            _isTurningFacing = false;
+        }
+
+        /// <summary>
+        /// Smoothly rotates the cockpit horizontal yaw toward <paramref name="targetYaw"/> while keeping
+        /// <see cref="ExpectedEyeWorldPosition"/> fixed as the seated head-lean origin.
+        /// </summary>
+        public void UpdateFacingYaw(Quaternion targetYaw, float turnSpeed, float deadzoneDeg, float deltaTime)
+        {
+            if (_followPlayerContinuously || IsSettlingStartup)
+                return;
+
+            float dt = Mathf.Max(0f, deltaTime);
+            if (dt <= 0f)
+                return;
+
+            Quaternion currentYaw = HorizontalYaw;
+            float angleDeg = Quaternion.Angle(currentYaw, targetYaw);
+
+            float enterDeadzone = Mathf.Max(0.5f, deadzoneDeg);
+            const float settleStopDeg = 0.35f;
+
+            if (!_isTurningFacing)
+            {
+                if (angleDeg <= enterDeadzone)
+                    return;
+
+                _isTurningFacing = true;
+            }
+
+            Quaternion nextYaw;
+            if (angleDeg <= settleStopDeg || turnSpeed <= 0f)
+            {
+                nextYaw = targetYaw;
+                _isTurningFacing = false;
+            }
+            else
+            {
+                float t = 1f - Mathf.Exp(-turnSpeed * dt);
+                nextYaw = Quaternion.Slerp(currentYaw, targetYaw, t);
+            }
+
+            Vector3 seatEyeAnchor = ExpectedEyeWorldPosition;
+            Vector3 nextPos = seatEyeAnchor + nextYaw * _cockpitOffsetFromEye;
+            Quaternion nextRot = nextYaw * Quaternion.Euler(_cockpitModelLocalEuler);
+            transform.SetPositionAndRotation(nextPos, nextRot);
         }
 
         private void EvaluateAlignment(bool isBeforeRender)
@@ -234,7 +281,7 @@ namespace RoboconXR.RobotArm
             Vector3 overflowLocal = new Vector3(
                 ComputeAxisOverflow(deviationLocal.x, -0.35f, 0.35f),
                 ComputeAxisOverflow(deviationLocal.y, -0.28f, 0.25f),
-                ComputeAxisOverflow(deviationLocal.z, -0.22f, 0.35f));
+                ComputeAxisOverflow(deviationLocal.z, -0.35f, 0.35f));
 
             if (overflowLocal.sqrMagnitude > 1e-8f)
                 transform.position += cockpitYaw * overflowLocal;
@@ -249,7 +296,7 @@ namespace RoboconXR.RobotArm
             return 0f;
         }
 
-        private static Quaternion ExtractHorizontalYaw(Vector3 forward, Vector3 up, Quaternion fallback)
+        public static Quaternion ExtractHorizontalYaw(Vector3 forward, Vector3 up, Quaternion fallback)
         {
             Vector3 flatForward = Vector3.ProjectOnPlane(forward, Vector3.up);
             if (flatForward.sqrMagnitude < 1e-4f)

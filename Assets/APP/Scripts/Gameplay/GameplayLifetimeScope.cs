@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using RoboconXR.Gameplay;
 using RoboconXR.Interfaces;
 using RoboconXR.RobotArm;
@@ -6,6 +7,7 @@ using Unity.PolySpatial;
 using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.XR.Hands;
 using VContainer;
 using VContainer.Unity;
 
@@ -21,9 +23,13 @@ public sealed class GameplayLifetimeScope : LifetimeScope
     [SerializeField] private FallbackHandJointSource _fallbackHandSource;
     [SerializeField] private CockpitAnchor _cockpitAnchor;
 
-    [Header("Wrist UI")]
+    [Header("Wrist UI - Right Hand")]
     [SerializeField] private WristMenuConfigData _wristMenuConfig;
     [SerializeField] private WristRadialUIView _wristMenuView;
+
+    [Header("Wrist UI - Left Hand")]
+    [SerializeField] private WristMenuConfigData _leftWristMenuConfig;
+    [SerializeField] private WristRadialUIView _leftWristMenuView;
 
     protected override void Configure(IContainerBuilder builder)
     {
@@ -54,23 +60,51 @@ public sealed class GameplayLifetimeScope : LifetimeScope
         builder.Register<OpenPalmForwardGesture>(Lifetime.Scoped).As<IHandGesture>();
         builder.Register<CurlFistForwardGesture>(Lifetime.Scoped).As<IHandGesture>();
 
-        builder.Register<WristSequenceGate>(Lifetime.Scoped).AsSelf();
         builder.RegisterEntryPoint<HandGestureService>(Lifetime.Scoped).AsSelf();
+
+        List<WristMenuEntry> wristEntries = BuildWristMenuEntries();
+        builder.RegisterInstance<IReadOnlyList<WristMenuEntry>>(wristEntries);
+        builder.RegisterEntryPoint<WristMenuCoordinator>(Lifetime.Scoped).AsSelf();
         builder.RegisterEntryPoint<RobotLocomotionService>(Lifetime.Scoped).AsSelf();
 
-        WristMenuConfigData wristConfig = _wristMenuConfig != null ? _wristMenuConfig : WristMenuConfigData.CreateRuntimeDefault();
-        builder.RegisterInstance(wristConfig);
+        builder.RegisterBuildCallback(InjectSceneConsumers);
+    }
 
-        WristRadialUIView wristView = _wristMenuView != null
-            ? _wristMenuView
-            : FindFirstObjectByType<WristRadialUIView>(FindObjectsInactive.Include);
-        if (wristView != null)
+    private List<WristMenuEntry> BuildWristMenuEntries()
+    {
+        var entries = new List<WristMenuEntry>(2);
+
+        WristRadialUIView rightView = _wristMenuView != null ? _wristMenuView : FindMenuViewByHand(Handedness.Right);
+        if (rightView != null)
         {
-            builder.RegisterComponent(wristView);
-            builder.RegisterEntryPoint<WristMenuManager>(Lifetime.Scoped).AsSelf();
+            WristMenuConfigData rightConfig = _wristMenuConfig != null
+                ? _wristMenuConfig
+                : WristMenuConfigData.CreateRuntimeDefault();
+            entries.Add(new WristMenuEntry(rightConfig, rightView));
         }
 
-        builder.RegisterBuildCallback(InjectSceneConsumers);
+        WristRadialUIView leftView = _leftWristMenuView != null ? _leftWristMenuView : FindMenuViewByHand(Handedness.Left);
+        if (leftView != null && leftView != rightView && _leftWristMenuConfig != null)
+            entries.Add(new WristMenuEntry(_leftWristMenuConfig, leftView));
+
+        return entries;
+    }
+
+    private WristRadialUIView FindMenuViewByHand(Handedness handedness)
+    {
+        WristRadialUIView[] views = FindObjectsByType<WristRadialUIView>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int i = 0; i < views.Length; i++)
+        {
+            WristRadialUIView view = views[i];
+            if (view == null || view.gameObject.scene != gameObject.scene)
+                continue;
+
+            WristOptionEventBridge bridge = view.GetComponent<WristOptionEventBridge>();
+            if (bridge != null && bridge.Handedness == handedness)
+                return view;
+        }
+
+        return null;
     }
 
     private void InjectSceneConsumers(IObjectResolver resolver)

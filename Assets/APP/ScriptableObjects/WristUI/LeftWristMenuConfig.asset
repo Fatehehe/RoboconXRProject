@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a5b3160bea914d2d9e8923da2ffd6dd, type: 3}
+  m_Name: LeftWristMenuConfig
+  m_EditorClassIdentifier: Assembly-CSharp::RoboconXR.UI.WristMenuConfigData
+  _gesture:
+    Handedness: 1
+    UseFallbackWhenSubsystemUnavailable: 1
+    GazeExitMaxAngleDeg: 55
+    MaxHandDistance: 1.05
+    MinHandHeightFromHead: -0.58
+  _selection:
+    DwellDurationSeconds: 0.75
+    ArmBreakGraceSeconds: 0.22
+    ConfirmArmDelaySeconds: 0.28
+    ConfirmHoldSeconds: 0.07
+    DismissGraceSeconds: 0.28
+    ConfirmDisplaySeconds: 0.55
+    SwitchRollAngleDeg: 16
+    SwitchHysteresisDeg: 6
+    MaxVisualRollDeg: 28
+    InitialOption: 0
+    UpdateBeforeRender: 1
+  _options:
+  - OptionId: 0
+    Key: idle
+    Label: IDLE
+    AccentColor: {r: 0.24, g: 0.62, b: 0.94, a: 1}
+  - OptionId: 1
+    Key: moving
+    Label: MOVING
+    AccentColor: {r: 0.1, g: 0.85, b: 0.56, a: 1}

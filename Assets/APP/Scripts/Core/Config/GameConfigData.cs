@@ -98,6 +98,9 @@ namespace RoboconXR.Core
         public float SequenceCooldownSeconds = 0.65f;
 
         [Header("Robot Head-Lean Locomotion")]
+        [Tooltip("Initial locomotion mode on startup (toggled at runtime via Left Hand Wrist UI).")]
+        public RoboconXR.Enums.LocomotionMode DefaultLocomotionMode = RoboconXR.Enums.LocomotionMode.Idle;
+
         [Min(0f)]
         [Tooltip("Horizontal head offset radius (meters) from cockpit origin before robot starts moving.")]
         public float RobotMoveDeadzoneMeters = 0.05f;
@@ -117,6 +120,14 @@ namespace RoboconXR.Core
         [Min(0.5f)]
         [Tooltip("Stopping deceleration rate (m/s^2) when returning head to cockpit origin.")]
         public float RobotDeceleration = 14f;
+
+        [Min(0f)]
+        [Tooltip("Rotational follow speed for turning cockpit & robot arms toward live gaze yaw while in Moving mode.")]
+        public float RobotFacingFollowSpeed = 5.5f;
+
+        [Range(0f, 30f)]
+        [Tooltip("Head yaw deadzone (degrees) before cockpit facing starts rotating toward gaze direction.")]
+        public float RobotFacingDeadzoneDeg = 6f;
 
         public static GameConfigData CreateRuntimeDefault()
         {

@@ -4,12 +4,13 @@ using RoboconXR.Enums;
 using RoboconXR.Events;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.XR.Hands;
 
 namespace RoboconXR.UI
 {
     /// <summary>
-    /// Scene bridge listening to static <see cref="WristMenuEvents"/> and forwarding them
-    /// to Inspector-assigned UnityEvents without requiring VContainer injection.
+    /// Scene bridge listening to static <see cref="WristMenuEvents"/> for a specific hand
+    /// and forwarding them to Inspector-assigned UnityEvents without requiring VContainer injection.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class WristOptionEventBridge : MonoBehaviour
@@ -21,6 +22,9 @@ namespace RoboconXR.UI
             public UnityEvent OnHighlighted = new UnityEvent();
             public UnityEvent OnConfirmed = new UnityEvent();
         }
+
+        [Header("Hand Filter")]
+        [SerializeField] private Handedness _handedness = Handedness.Right;
 
         [Header("Per-Option Inspector Bindings")]
         [SerializeField]
@@ -38,39 +42,61 @@ namespace RoboconXR.UI
         [SerializeField] private UnityEvent<WristMenuOptionId> _onAnyOptionHighlighted = new UnityEvent<WristMenuOptionId>();
         [SerializeField] private UnityEvent<WristMenuOptionId> _onAnyOptionConfirmed = new UnityEvent<WristMenuOptionId>();
 
+        public Handedness Handedness => _handedness;
+
         private void OnEnable()
         {
-            WristMenuEvents.OnStateChanged += HandleStateChanged;
-            WristMenuEvents.OnMenuOpened += HandleMenuOpened;
-            WristMenuEvents.OnMenuDismissed += HandleMenuDismissed;
-            WristMenuEvents.OnOptionHighlighted += HandleOptionHighlighted;
-            WristMenuEvents.OnOptionConfirmed += HandleOptionConfirmed;
+            WristMenuEvents.OnHandStateChanged += HandleStateChanged;
+            WristMenuEvents.OnHandMenuOpened += HandleMenuOpened;
+            WristMenuEvents.OnHandMenuDismissed += HandleMenuDismissed;
+            WristMenuEvents.OnHandOptionHighlighted += HandleOptionHighlighted;
+            WristMenuEvents.OnHandOptionConfirmed += HandleOptionConfirmed;
         }
 
         private void OnDisable()
         {
-            WristMenuEvents.OnStateChanged -= HandleStateChanged;
-            WristMenuEvents.OnMenuOpened -= HandleMenuOpened;
-            WristMenuEvents.OnMenuDismissed -= HandleMenuDismissed;
-            WristMenuEvents.OnOptionHighlighted -= HandleOptionHighlighted;
-            WristMenuEvents.OnOptionConfirmed -= HandleOptionConfirmed;
+            WristMenuEvents.OnHandStateChanged -= HandleStateChanged;
+            WristMenuEvents.OnHandMenuOpened -= HandleMenuOpened;
+            WristMenuEvents.OnHandMenuDismissed -= HandleMenuDismissed;
+            WristMenuEvents.OnHandOptionHighlighted -= HandleOptionHighlighted;
+            WristMenuEvents.OnHandOptionConfirmed -= HandleOptionConfirmed;
         }
 
-        private void HandleStateChanged(WristInteractionState state) => _onStateChanged?.Invoke(state);
-        private void HandleMenuOpened() => _onMenuOpened?.Invoke();
-        private void HandleMenuDismissed() => _onMenuDismissed?.Invoke();
-
-        private void HandleOptionHighlighted(WristMenuOptionId optionId)
+        private void HandleStateChanged(Handedness handedness, WristInteractionState state)
         {
+            if (handedness == _handedness)
+                _onStateChanged?.Invoke(state);
+        }
+
+        private void HandleMenuOpened(Handedness handedness)
+        {
+            if (handedness == _handedness)
+                _onMenuOpened?.Invoke();
+        }
+
+        private void HandleMenuDismissed(Handedness handedness)
+        {
+            if (handedness == _handedness)
+                _onMenuDismissed?.Invoke();
+        }
+
+        private void HandleOptionHighlighted(Handedness handedness, WristMenuOptionId optionId)
+        {
+            if (handedness != _handedness)
+                return;
+
             _onAnyOptionHighlighted?.Invoke(optionId);
             if (TryFindBinding(optionId, out OptionEventBinding binding))
                 binding.OnHighlighted?.Invoke();
         }
 
-        private void HandleOptionConfirmed(WristMenuOptionId optionId, WristConfirmTrigger trigger)
+        private void HandleOptionConfirmed(Handedness handedness, WristOptionData option, WristConfirmTrigger trigger)
         {
-            _onAnyOptionConfirmed?.Invoke(optionId);
-            if (TryFindBinding(optionId, out OptionEventBinding binding))
+            if (handedness != _handedness || option == null)
+                return;
+
+            _onAnyOptionConfirmed?.Invoke(option.OptionId);
+            if (TryFindBinding(option.OptionId, out OptionEventBinding binding))
                 binding.OnConfirmed?.Invoke();
         }
 

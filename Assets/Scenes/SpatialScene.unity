@@ -2741,7 +2741,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1204512654
 Transform:
   m_ObjectHideFlags: 0
@@ -2751,7 +2751,7 @@ Transform:
   m_GameObject: {fileID: 1204512653}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 163.6, y: 0, z: 82}
   m_LocalScale: {x: 180, y: 180, z: 180}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4388,6 +4388,8 @@ MonoBehaviour:
   _cockpitAnchor: {fileID: 1509985933}
   _wristMenuConfig: {fileID: 11400000, guid: b32535c6c61df4ec294b836b281cc004, type: 2}
   _wristMenuView: {fileID: 2147374654}
+  _leftWristMenuConfig: {fileID: 11400000, guid: e36b7b759cf884c8db0eb0c8c9053359, type: 2}
+  _leftWristMenuView: {fileID: 1985061179}
 --- !u!4 &1969423288
 Transform:
   m_ObjectHideFlags: 0
@@ -4403,6 +4405,89 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1632882140}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1985061178
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2286027194290927347, guid: 206f20b7ad9d44f86adb02a27b50d101, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2286027194290927347, guid: 206f20b7ad9d44f86adb02a27b50d101, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.03
+      objectReference: {fileID: 0}
+    - target: {fileID: 2286027194290927347, guid: 206f20b7ad9d44f86adb02a27b50d101, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.425
+      objectReference: {fileID: 0}
+    - target: {fileID: 2286027194290927347, guid: 206f20b7ad9d44f86adb02a27b50d101, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2286027194290927347, guid: 206f20b7ad9d44f86adb02a27b50d101, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2286027194290927347, guid: 206f20b7ad9d44f86adb02a27b50d101, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2286027194290927347, guid: 206f20b7ad9d44f86adb02a27b50d101, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2286027194290927347, guid: 206f20b7ad9d44f86adb02a27b50d101, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2286027194290927347, guid: 206f20b7ad9d44f86adb02a27b50d101, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2286027194290927347, guid: 206f20b7ad9d44f86adb02a27b50d101, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4343477008026761255, guid: 206f20b7ad9d44f86adb02a27b50d101, type: 3}
+      propertyPath: m_Name
+      value: LeftWristRadialMenu
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3053642402862267486, guid: 206f20b7ad9d44f86adb02a27b50d101, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+    - targetCorrespondingSourceObject: {fileID: 8158354163165100106, guid: 206f20b7ad9d44f86adb02a27b50d101, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+    - targetCorrespondingSourceObject: {fileID: 9075697563430005556, guid: 206f20b7ad9d44f86adb02a27b50d101, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+    - targetCorrespondingSourceObject: {fileID: 6492573976055875205, guid: 206f20b7ad9d44f86adb02a27b50d101, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+    - targetCorrespondingSourceObject: {fileID: 2768312447577194841, guid: 206f20b7ad9d44f86adb02a27b50d101, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+  m_SourcePrefab: {fileID: 100100000, guid: 206f20b7ad9d44f86adb02a27b50d101, type: 3}
+--- !u!114 &1985061179 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 819377831467454791, guid: 206f20b7ad9d44f86adb02a27b50d101, type: 3}
+  m_PrefabInstance: {fileID: 1985061178}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d5e3504730c24d50abc4d4c96a716b6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoboconXR.WristUI.WristRadialUIView
 --- !u!1 &2036334533
 GameObject:
   m_ObjectHideFlags: 0
@@ -7177,3 +7262,4 @@ SceneRoots:
   - {fileID: 271422889}
   - {fileID: 2147374653}
   - {fileID: 456781444}
+  - {fileID: 1985061178}
